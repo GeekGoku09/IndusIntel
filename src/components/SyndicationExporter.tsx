@@ -195,6 +195,10 @@ export const SyndicationExporter: React.FC<SyndicationExporterProps> = ({
       'ReviewStatus'
     ];
 
+    const keySpecs = (selectedProduct.specs || [])
+      .map((s) => `${s.label || s.key}: ${s.normalizedValue} ${s.unit || ''}`.trim())
+      .join('; ');
+
     const row = [
       sanitizeCsvCell(sku),
       sanitizeCsvCell(mpn),

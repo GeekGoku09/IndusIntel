@@ -149,6 +149,7 @@ export const CatalogList: React.FC<CatalogListProps> = ({
             aria-label="Search catalog products"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
+            aria-label="Search catalog products"
             placeholder="Search MPN, ETIM code, brand, title..."
             className="w-full pl-9 pr-8 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-cyan-500 focus:outline-none"
           />

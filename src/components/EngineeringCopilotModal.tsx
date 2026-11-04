@@ -76,8 +76,20 @@ export const EngineeringCopilotModal: React.FC<EngineeringCopilotModalProps> = (
   useEffect(() => {
     if (isOpen) {
       scrollToBottom();
+      inputRef.current?.focus();
     }
   }, [messages, isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -174,7 +186,7 @@ export const EngineeringCopilotModal: React.FC<EngineeringCopilotModalProps> = (
                   Gemini 3.7 Industrial
                 </span>
               </h3>
-              <p className="text-[11px] text-slate-400 font-mono">
+              <p id="copilot-desc" className="text-[11px] text-slate-400 font-mono">
                 {activeProductContext
                   ? `Active SKU: ${activeProductContext.manufacturer} ${activeProductContext.mpn}`
                   : `Master Catalog: ${catalogCount} items loaded`}
@@ -276,6 +288,7 @@ export const EngineeringCopilotModal: React.FC<EngineeringCopilotModalProps> = (
             value={inputVal}
             onChange={(e) => setInputVal(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+            aria-label="Ask technical question, substitution analysis, or ETIM feature inquiry"
             placeholder="Ask technical question, substitution analysis, or ETIM feature inquiry..."
             aria-label="Engineering question or specification query"
             className="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:ring-2 focus:ring-cyan-500 focus:outline-none"

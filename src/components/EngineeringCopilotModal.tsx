@@ -76,8 +76,15 @@ export const EngineeringCopilotModal: React.FC<EngineeringCopilotModalProps> = (
   useEffect(() => {
     if (isOpen) {
       scrollToBottom();
+      const handleKeyDown = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') {
+          onClose();
+        }
+      };
+      window.addEventListener('keydown', handleKeyDown);
+      return () => window.removeEventListener('keydown', handleKeyDown);
     }
-  }, [messages, isOpen]);
+  }, [messages, isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -276,6 +283,7 @@ export const EngineeringCopilotModal: React.FC<EngineeringCopilotModalProps> = (
             value={inputVal}
             onChange={(e) => setInputVal(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+            aria-label="Engineering question or specification query"
             placeholder="Ask technical question, substitution analysis, or ETIM feature inquiry..."
             aria-label="Ask technical question"
             className="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:ring-2 focus:ring-cyan-500 focus:outline-none"

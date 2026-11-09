@@ -76,8 +76,15 @@ export const EngineeringCopilotModal: React.FC<EngineeringCopilotModalProps> = (
   useEffect(() => {
     if (isOpen) {
       scrollToBottom();
+      const handleKeyDown = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') {
+          onClose();
+        }
+      };
+      window.addEventListener('keydown', handleKeyDown);
+      return () => window.removeEventListener('keydown', handleKeyDown);
     }
-  }, [messages, isOpen]);
+  }, [messages, isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -226,7 +233,7 @@ export const EngineeringCopilotModal: React.FC<EngineeringCopilotModalProps> = (
                       ) : (
                         <Copy className="w-3 h-3" />
                       )}
-                      <span>Copy</span>
+                      <span>{copiedId === m.id ? 'Copied' : 'Copy'}</span>
                     </button>
                   )}
                 </div>

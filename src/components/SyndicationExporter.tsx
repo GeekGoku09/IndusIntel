@@ -195,6 +195,10 @@ export const SyndicationExporter: React.FC<SyndicationExporterProps> = ({
       'ReviewStatus'
     ];
 
+    const keySpecs = (selectedProduct.specs || [])
+      .map((s) => `${s.label || s.key}: ${s.normalizedValue} ${s.unit || ''}`.trim())
+      .join('; ');
+
     const row = [
       sanitizeCsvCell(sku),
       sanitizeCsvCell(mpn),
@@ -202,7 +206,7 @@ export const SyndicationExporter: React.FC<SyndicationExporterProps> = ({
       sanitizeCsvCell(productName),
       sanitizeCsvCell(selectedProduct.unspscCode),
       sanitizeCsvCell(selectedProduct.etimClassCode),
-      sanitizeCsvCell((selectedProduct.specs || []).map(s => `${s.label || s.key}: ${s.normalizedValue} ${s.unit || ''}`).join('; ')),
+      sanitizeCsvCell(keySpecs),
       sanitizeCsvCell(selectedProduct.complianceDetails?.rohs ? 'Compliant' : 'No'),
       sanitizeCsvCell(selectedProduct.complianceDetails?.ce ? 'Compliant' : 'No'),
       sanitizeCsvCell(selectedProduct.reviewStatus || 'PENDING')

@@ -58,10 +58,14 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
   const [editSpecs, setEditSpecs] = useState<TechnicalSpec[]>(product.specs || []);
   const [copiedField, setCopiedField] = useState<string | null>(null);
 
-  const handleCopy = (text: string, fieldKey: string) => {
-    navigator.clipboard.writeText(text);
-    setCopiedField(fieldKey);
-    setTimeout(() => setCopiedField(null), 2000);
+  const handleCopy = async (text: string, fieldKey: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedField(fieldKey);
+      setTimeout(() => setCopiedField(null), 2000);
+    } catch (error) {
+      console.warn('Unable to copy product identifier:', error);
+    }
   };
 
   const handleAutoFixIssue = (issue: ValidationIssue) => {

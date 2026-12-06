@@ -79,6 +79,10 @@ export const EngineeringCopilotModal: React.FC<EngineeringCopilotModalProps> = (
     }
   }, [messages, isOpen]);
 
+  useEffect(() => {
+    if (isOpen) inputRef.current?.focus();
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   const handleSend = async (textToSend?: string) => {
@@ -159,6 +163,7 @@ export const EngineeringCopilotModal: React.FC<EngineeringCopilotModalProps> = (
         role="dialog"
         aria-modal="true"
         aria-labelledby="copilot-dialog-title"
+        aria-describedby="copilot-desc"
         className="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl max-w-2xl w-full flex flex-col h-[680px] max-h-[90vh] overflow-hidden text-slate-100 animate-in fade-in zoom-in duration-150"
       >
         {/* Header */}
@@ -174,7 +179,7 @@ export const EngineeringCopilotModal: React.FC<EngineeringCopilotModalProps> = (
                   Gemini 3.7 Industrial
                 </span>
               </h3>
-              <p className="text-[11px] text-slate-400 font-mono">
+              <p id="copilot-desc" className="text-[11px] text-slate-400 font-mono">
                 {activeProductContext
                   ? `Active SKU: ${activeProductContext.manufacturer} ${activeProductContext.mpn}`
                   : `Master Catalog: ${catalogCount} items loaded`}

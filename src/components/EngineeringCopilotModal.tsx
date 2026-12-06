@@ -287,7 +287,7 @@ export const EngineeringCopilotModal: React.FC<EngineeringCopilotModalProps> = (
             className={`p-2.5 rounded-xl text-white font-bold transition-all shadow-md ${
               !inputVal.trim() || isLoading
                 ? 'bg-slate-800 text-slate-500 cursor-not-allowed'
-                : 'bg-cyan-600 hover:bg-cyan-500 shadow-cyan-600/30'
+                : 'bg-cyan-600 hover:bg-cyan-500 shadow-cyan-600/30 cursor-pointer'
             }`}
           >
             <Send className="w-4 h-4" />

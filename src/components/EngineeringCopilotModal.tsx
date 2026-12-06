@@ -76,20 +76,12 @@ export const EngineeringCopilotModal: React.FC<EngineeringCopilotModalProps> = (
   useEffect(() => {
     if (isOpen) {
       scrollToBottom();
-      inputRef.current?.focus();
     }
   }, [messages, isOpen]);
 
   useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+    if (isOpen) inputRef.current?.focus();
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -171,6 +163,7 @@ export const EngineeringCopilotModal: React.FC<EngineeringCopilotModalProps> = (
         role="dialog"
         aria-modal="true"
         aria-labelledby="copilot-dialog-title"
+        aria-describedby="copilot-desc"
         className="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl max-w-2xl w-full flex flex-col h-[680px] max-h-[90vh] overflow-hidden text-slate-100 animate-in fade-in zoom-in duration-150"
       >
         {/* Header */}
@@ -288,7 +281,6 @@ export const EngineeringCopilotModal: React.FC<EngineeringCopilotModalProps> = (
             value={inputVal}
             onChange={(e) => setInputVal(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-            aria-label="Ask technical question, substitution analysis, or ETIM feature inquiry"
             placeholder="Ask technical question, substitution analysis, or ETIM feature inquiry..."
             aria-label="Engineering question or specification query"
             className="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:ring-2 focus:ring-cyan-500 focus:outline-none"

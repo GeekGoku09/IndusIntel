@@ -76,15 +76,8 @@ export const EngineeringCopilotModal: React.FC<EngineeringCopilotModalProps> = (
   useEffect(() => {
     if (isOpen) {
       scrollToBottom();
-      const handleKeyDown = (e: KeyboardEvent) => {
-        if (e.key === 'Escape') {
-          onClose();
-        }
-      };
-      window.addEventListener('keydown', handleKeyDown);
-      return () => window.removeEventListener('keydown', handleKeyDown);
     }
-  }, [messages, isOpen, onClose]);
+  }, [messages, isOpen]);
 
   if (!isOpen) return null;
 

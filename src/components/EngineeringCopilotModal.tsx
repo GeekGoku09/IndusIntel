@@ -192,7 +192,7 @@ export const EngineeringCopilotModal: React.FC<EngineeringCopilotModalProps> = (
         </div>
 
         {/* Message History */}
-        <div className="flex-1 p-4 overflow-y-auto space-y-4 text-xs font-sans">
+        <div className="flex-1 p-4 overflow-y-auto space-y-4 text-xs font-sans" aria-live="polite">
           {messages.map((m) => (
             <div
               key={m.id}

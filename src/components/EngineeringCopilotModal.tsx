@@ -226,7 +226,7 @@ export const EngineeringCopilotModal: React.FC<EngineeringCopilotModalProps> = (
                       ) : (
                         <Copy className="w-3 h-3" />
                       )}
-                      <span>Copy</span>
+                      <span>{copiedId === m.id ? 'Copied' : 'Copy'}</span>
                     </button>
                   )}
                 </div>

@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#183746">
+  <title>Forge — Product intelligence</title>
+  <style>
+    :root {
+      --ink: #1d303a;
+      --muted: #687b83;
+      --line: #dce4e6;
+      --paper: #ffffff;
+      --canvas: #f1f4f4;
+      --nav: #183746;
+      --nav-soft: #274a58;
+      --teal: #16756f;
+      --teal-soft: #e4f3ef;
+      --amber: #c98722;
+      --amber-soft: #fff4df;
+      --red: #aa4d40;
+      --red-soft: #fbece9;
+      --blue: #426f9a;
+      --blue-soft: #eaf1f7;
+      --radius: 12px;
+      --shadow: 0 8px 28px rgba(29, 48, 58, .055);
+      font-family: "Segoe UI", "Aptos", "Helvetica Neue", sans-serif;
+      color: var(--ink);
+      background: var(--canvas);
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; min-height: 100vh; background: var(--canvas); }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
+      outline: 3px solid rgba(34, 133, 126, .36);
+      outline-offset: 2px;
+    }
+    .app { min-height: 100vh; display: grid; grid-template-columns: 236px minmax(0,1fr); }
+    .rail {
+      position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column;
+      padding: 22px 14px 16px; color: #d9e5e6; background: var(--nav);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 10px 24px; }
+    .brand-mark { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 9px; color: #143541; background: #d8b867; }
+    .brand-name { color: #f4f6f4; font-weight: 700; font-size: 16px; letter-spacing: -.3px; }
+    .brand-sub { margin-top: 2px; color: #9cb2b7; font-size: 10px; letter-spacing: .09em; text-transform: uppercase; }
+    .workspace-switch {
+      display: flex; align-items: center; justify-content: space-between; width: 100%;
+      padding: 10px 11px; border: 1px solid rgba(217,229,230,.13); border-radius: 9px;
+      color: #dce8e8; background: rgba(255,255,255,.055); text-align: left;
+    }
+    .switch-kicker { display: block; margin-bottom: 3px; color: #8ea9ae; font-size: 10px; }
+    .switch-name { font-size: 12px; font-weight: 600; }
+    .nav-label { margin: 27px 10px 9px; color: #78949a; font-size: 10px; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; }
+    .nav { display: grid; gap: 4px; }
+    .nav-item {
+      width: 100%; height: 39px; display: flex; align-items: center; gap: 11px;
+      padding: 0 11px; border: 0; border-radius: 8px; color: #b4c8cb; background: transparent;
+      text-align: left; font-size: 12px; transition: background .15s, color .15s;
+    }
+    .nav-item:hover { color: #f4f6f4; background: rgba(255,255,255,.075); }
+    .nav-item.active { color: #fff; background: var(--nav-soft); box-shadow: inset 3px 0 #d8b867; }
+    .nav-icon { width: 17px; height: 17px; display: grid; place-items: center; opacity: .88; }
+    .nav-count { margin-left: auto; min-width: 21px; padding: 3px 6px; border-radius: 20px; color: #233a43; background: #d8b867; text-align: center; font-size: 10px; font-weight: 700; }
+    .rail-spacer { flex: 1; }
+    .pipeline-card { margin: 12px 2px 14px; padding: 13px 12px 12px; border: 1px solid rgba(217,229,230,.12); border-radius: 10px; background: rgba(255,255,255,.045); }
+    .pipeline-title { display: flex; justify-content: space-between; align-items: center; color: #e7eeee; font-size: 11px; font-weight: 600; }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #64c59d; box-shadow: 0 0 0 3px rgba(100,197,157,.12); }
+    .pipeline-copy { margin: 7px 0 10px; color: #9ab0b4; font-size: 10px; line-height: 1.5; }
+    .pipeline-track { height: 4px; overflow: hidden; border-radius: 10px; background: rgba(255,255,255,.13); }
+    .pipeline-track span { display: block; width: 68%; height: 100%; border-radius: inherit; background: #d8b867; }
+    .rail-footer { display: flex; align-items: center; gap: 9px; padding: 12px 8px 0; border-top: 1px solid rgba(217,229,230,.11); }
+    .avatar { width: 27px; height: 27px; display: grid; place-items: center; border-radius: 50%; color: #21424b; background: #d4e4df; font-size: 10px; font-weight: 700; }
+    .user-name { color: #e4ecec; font-size: 11px; font-weight: 600; }
+    .user-role { margin-top: 2px; color: #8fa6aa; font-size: 9px; }
+    .main { min-width: 0; }
+    .topbar {
+      height: 58px; display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      padding: 0 31px; border-bottom: 1px solid #e1e7e8; background: rgba(255,255,255,.84);
+    }
+    .crumbs { display: flex; align-items: center; gap: 8px; color: #829197; font-size: 11px; }
+    .crumb-current { color: #344b54; font-weight: 600; }
+    .top-actions { display: flex; align-items: center; gap: 9px; }
+    .search-wrap { position: relative; }
+    .search-wrap svg { position: absolute; top: 9px; left: 10px; color: #809198; }
+    .search { width: 196px; height: 31px; padding: 0 10px 0 32px; border: 1px solid #e0e7e8; border-radius: 7px; color: var(--ink); background: #f8faf9; font-size: 11px; }
+    .icon-button { width: 31px; height: 31px; display: grid; place-items: center; border: 1px solid #e0e7e8; border-radius: 7px; color: #587079; background: #fff; }
+    .icon-button:hover { background: #f1f6f5; }
+    .content { max-width: 1450px; margin: 0 auto; padding: 27px 31px 44px; }
+    .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 21px; }
+    .eyebrow { display: flex; align-items: center; gap: 7px; color: #698087; font-size: 10px; font-weight: 650; }
+    .eyebrow-line { width: 14px; height: 2px; background: #c89b40; }
+    h1 { margin: 8px 0 4px; color: #1c343e; font-size: 25px; line-height: 1.2; letter-spacing: -.7px; font-weight: 650; }
+    .subtitle { margin: 0; color: #71828a; font-size: 12px; line-height: 1.55; }
+    .head-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .btn {
+      min-height: 33px; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 0 11px; border: 1px solid #d9e1e3; border-radius: 7px; color: #40565f; background: #fff;
+      font-size: 11px; font-weight: 600; transition: transform .12s, background .12s, border .12s;
+    }
+    .btn:hover { border-color: #b8c9ca; background: #f8fbfa; }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { border-color: #176e68; color: #fff; background: #176e68; }
+    .btn-primary:hover { border-color: #125b56; background: #125b56; }
+    .btn:disabled { cursor: not-allowed; opacity: .5; }
+    .btn-small { min-height: 28px; padding: 0 8px; font-size: 10px; }
+    .btn-quiet { border-color: transparent; background: transparent; }
+    .workspace-meta {
+      display: flex; align-items: center; justify-content: space-between; gap: 15px;
+      margin-bottom: 14px; padding: 11px 14px; border: 1px solid #dfe7e7; border-radius: 9px; background: #f8faf9;
+    }
+    .queue-position { display: flex; align-items: center; gap: 10px; color: #425962; font-size: 11px; font-weight: 600; }
+    .queue-position strong { color: #203a43; font-size: 12px; }
+    .queue-track { width: 112px; height: 5px; overflow: hidden; border-radius: 8px; background: #e2e9e9; }
+    .queue-track span { display: block; width: 37%; height: 100%; border-radius: inherit; background: #c89b40; }
+    .flow-steps { display: flex; align-items: center; gap: 7px; color: #8a999d; font-size: 10px; }
+    .flow-step { display: flex; align-items: center; gap: 5px; }
+    .step-dot { width: 17px; height: 17px; display: grid; place-items: center; border: 1px solid #cdd9d9; border-radius: 50%; color: #75898f; background: #fff; font-size: 9px; }
+    .flow-step.done { color: #42766e; }
+    .flow-step.done .step-dot { border-color: #b2d8cb; color: #176e68; background: var(--teal-soft); }
+    .flow-step.current { color: #344f57; font-weight: 650; }
+    .flow-step.current .step-dot { border-color: #c89b40; color: #775718; background: #fff3d8; }
+    .step-arrow { color: #b1bec0; }
+    .start-strip {
+      display: grid; grid-template-columns: 155px minmax(0,1fr) auto; align-items: center; gap: 14px;
+      margin-bottom: 14px; padding: 12px 15px; border: 1px solid #e5ded0; border-radius: 9px;
+      background: #fbf8f1;
+    }
+    .start-label { display: flex; align-items: center; gap: 8px; color: #785f36; font-size: 10px; font-weight: 700; }
+    .start-label svg { color: #aa8441; }
+    .start-text { overflow: hidden; color: #544d40; font-size: 11px; line-height: 1.45; text-overflow: ellipsis; }
+    .start-text strong { color: #303c3e; font-weight: 650; }
+    .start-files { display: flex; align-items: center; gap: 5px; }
+    .file-chip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 7px; border: 1px solid #eadfc8; border-radius: 5px; color: #78664a; background: rgba(255,255,255,.72); font-size: 9px; white-space: nowrap; }
+    .file-chip svg { color: #a45a4e; }
+    .product-bar {
+      display: grid; grid-template-columns: 94px minmax(0,1fr) auto; align-items: center; gap: 15px;
+      margin-bottom: 14px; padding: 15px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); box-shadow: var(--shadow);
+    }
+    .product-visual { width: 94px; height: 80px; display: grid; place-items: center; overflow: hidden; border: 1px solid #e5e9e7; border-radius: 8px; background: #eef2f0; }
+    .product-info { min-width: 0; }
+    .product-topline { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-bottom: 5px; }
+    .sku { color: #61767d; font-size: 10px; font-weight: 700; letter-spacing: .035em; }
+    .tag { display: inline-flex; align-items: center; gap: 5px; padding: 4px 7px; border-radius: 20px; font-size: 9px; font-weight: 650; white-space: nowrap; }
+    .tag-review { color: #8a5b12; background: var(--amber-soft); }
+    .tag-ready { color: #17675e; background: var(--teal-soft); }
+    .tag-muted { color: #587079; background: #edf2f3; }
+    .product-name { margin: 0; overflow: hidden; color: #1d343e; font-size: 17px; font-weight: 650; letter-spacing: -.35px; text-overflow: ellipsis; white-space: nowrap; }
+    .product-sub { margin-top: 5px; color: #77888d; font-size: 10px; }
+    .product-sub strong { color: #526970; font-weight: 600; }
+    .bar-stats { display: flex; align-items: center; gap: 21px; padding-left: 20px; border-left: 1px solid #e4e9e9; }
+    .bar-stat { min-width: 54px; }
+    .bar-stat strong { display: block; color: #253f48; font-size: 15px; font-weight: 650; }
+    .bar-stat span { display: block; margin-top: 3px; color: #7b8b90; font-size: 9px; }
+    .bar-stat .quality-good { color: #176e68; }
+    .review-grid { display: grid; grid-template-columns: minmax(0, 1.62fr) minmax(290px, .9fr); gap: 14px; align-items: stretch; }
+    .panel { min-width: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); box-shadow: var(--shadow); }
+    .panel-head { min-height: 55px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 15px; border-bottom: 1px solid #e9eeee; }
+    .panel-title { color: #2c444d; font-size: 12px; font-weight: 700; }
+    .panel-sub { margin-top: 3px; color: #849298; font-size: 9px; }
+    .panel-body { padding: 13px 15px 14px; }
+    .quality-summary { display: flex; align-items: center; gap: 8px; color: #7b8a8f; font-size: 9px; }
+    .quality-summary b { color: #2b6f66; font-size: 10px; }
+    .field-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .field-table th { padding: 0 6px 9px; color: #87969b; text-align: left; font-size: 9px; font-weight: 650; }
+    .field-table th:first-child,.field-table td:first-child { padding-left: 0; width: 27%; }
+    .field-table th:nth-child(2),.field-table td:nth-child(2) { width: 31%; }
+    .field-table th:nth-child(3),.field-table td:nth-child(3) { width: 24%; }
+    .field-table th:last-child,.field-table td:last-child { width: 18%; text-align: right; }
+    .field-row { border-top: 1px solid #eef1f1; cursor: pointer; transition: background .12s; }
+    .field-row:hover,.field-row.selected { background: #f5f9f8; }
+    .field-row td { padding: 10px 6px; vertical-align: middle; }
+    .field-name { display: block; color: #4e636a; font-size: 10px; font-weight: 550; }
+    .field-value { display: block; color: #233c45; font-size: 11px; font-weight: 650; overflow-wrap: anywhere; }
+    .field-source { display: flex; align-items: center; gap: 5px; color: #667e84; font-size: 9px; }
+    .source-mini { width: 17px; height: 17px; display: grid; place-items: center; border: 1px solid #e5d9d0; border-radius: 4px; color: #a1584a; background: #fcf4f0; font-size: 8px; font-weight: 700; }
+    .conf-wrap { display: flex; align-items: center; gap: 6px; }
+    .conf-track { width: 38px; height: 4px; overflow: hidden; border-radius: 6px; background: #e8eded; }
+    .conf-track span { display: block; height: 100%; border-radius: inherit; background: #3c9a81; }
+    .conf-track span.mid { background: #cc9c3d; }
+    .conf-num { color: #657a80; font-size: 9px; }
+    .row-status { display: inline-flex; align-items: center; gap: 4px; color: #267065; font-size: 9px; font-weight: 600; }
+    .row-status.review { color: #9a691a; }
+    .row-status svg { flex: 0 0 auto; }
+    .field-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 13px; padding-top: 11px; border-top: 1px solid #e9eeee; }
+    .footnote { color: #809095; font-size: 9px; line-height: 1.45; }
+    .evidence-panel { display: flex; flex-direction: column; }
+    .evidence-panel .panel-body { display: flex; flex: 1; flex-direction: column; }
+    .evidence-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .evidence-field { margin: 1px 0 3px; color: #263f48; font-size: 14px; font-weight: 650; }
+    .evidence-value { color: #50746d; font-size: 10px; font-weight: 600; }
+    .evidence-quote { position: relative; margin: 13px 0 12px; padding: 11px 12px 11px 14px; border-left: 3px solid #c89b40; border-radius: 0 6px 6px 0; color: #3d5259; background: #f8f7f2; font-size: 10px; line-height: 1.55; }
+    .evidence-quote:before { content: "“"; position: absolute; top: -2px; left: 5px; color: #c9ac70; font-family: Georgia,serif; font-size: 22px; opacity: .55; }
+    .evidence-quote span { display: block; padding-left: 7px; }
+    .source-detail { display: grid; grid-template-columns: 30px minmax(0,1fr) auto; align-items: center; gap: 8px; padding: 9px 0; border-top: 1px solid #edf0f0; }
+    .source-icon { width: 29px; height: 32px; display: grid; place-items: center; border: 1px solid #e7d7d2; border-radius: 5px; color: #a65d50; background: #fcf3ef; }
+    .source-name { overflow: hidden; color: #40575f; font-size: 9px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+    .source-loc { margin-top: 3px; color: #89979a; font-size: 8px; }
+    .source-open { border: 0; color: #317a75; background: transparent; font-size: 9px; font-weight: 650; }
+    .lineage { margin-top: 5px; padding: 10px 11px; border: 1px solid #e6ebea; border-radius: 7px; background: #fbfcfb; }
+    .lineage-title { margin-bottom: 8px; color: #718389; font-size: 9px; font-weight: 700; }
+    .lineage-flow { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+    .lineage-node { display: flex; flex-direction: column; align-items: center; gap: 4px; color: #72838a; text-align: center; font-size: 8px; }
+    .lineage-node b { width: 25px; height: 25px; display: grid; place-items: center; border: 1px solid #dbe5e3; border-radius: 7px; color: #426f78; background: #eff6f4; }
+    .lineage-node:last-child b { border-color: #bddbd1; color: #196f64; background: #e5f3ed; }
+    .lineage-arrow { margin-top: -12px; color: #a9b7b8; font-size: 12px; }
+    .review-actions { display: flex; gap: 7px; margin-top: auto; padding-top: 13px; }
+    .review-actions .btn { flex: 1; }
+    .decision-note { margin-top: 8px; color: #8a9699; text-align: center; font-size: 8px; line-height: 1.4; }
+    .below-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+    .mini-card { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 9px; background: #fff; }
+    .mini-icon { width: 29px; height: 29px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 7px; color: #477987; background: #edf4f4; }
+    .mini-copy { min-width: 0; }
+    .mini-copy strong { display: block; color: #425a62; font-size: 10px; font-weight: 650; }
+    .mini-copy span { display: block; margin-top: 3px; color: #89979a; font-size: 9px; }
+    .mini-end { margin-left: auto; color: #588078; font-size: 9px; font-weight: 650; white-space: nowrap; }
+    .screen { animation: show .18s ease-out; }
+    @keyframes show { from { opacity: .65; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+    .table-panel { overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: #fff; box-shadow: var(--shadow); }
+    .table-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 15px; border-bottom: 1px solid #e7eded; }
+    .toolbar-left { display: flex; align-items: center; gap: 8px; color: #62767d; font-size: 10px; }
+    .filter-select { min-height: 29px; padding: 0 8px; border: 1px solid #dce5e6; border-radius: 6px; color: #4e646b; background: #fff; font-size: 10px; }
+    .data-table { width: 100%; border-collapse: collapse; }
+    .data-table th { padding: 11px 14px; color: #829196; background: #fafcfc; text-align: left; font-size: 9px; font-weight: 650; }
+    .data-table td { padding: 12px 14px; border-top: 1px solid #edf1f1; color: #536a71; font-size: 10px; }
+    .data-table tbody tr:hover { background: #f8fbfa; }
+    .table-product { color: #2b454d; font-size: 10px; font-weight: 650; }
+    .table-meta { margin-top: 3px; color: #8b999c; font-size: 9px; }
+    .empty-state { padding: 48px 15px; color: #829196; text-align: center; font-size: 11px; }
+    .overview-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 11px; margin-bottom: 15px; }
+    .metric-card { padding: 14px 15px; border: 1px solid var(--line); border-radius: 9px; background: #fff; }
+    .metric-label { color: #788b90; font-size: 9px; }
+    .metric-value { margin-top: 8px; color: #233e47; font-size: 22px; font-weight: 650; letter-spacing: -.6px; }
+    .metric-foot { margin-top: 5px; color: #4c8b78; font-size: 9px; }
+    .quality-layout { display: grid; grid-template-columns: 1.2fr .8fr; gap: 14px; }
+    .quality-bars { display: grid; gap: 14px; }
+    .quality-row { display: grid; grid-template-columns: 120px minmax(80px,1fr) 38px; align-items: center; gap: 10px; color: #5f7279; font-size: 10px; }
+    .quality-track { height: 7px; overflow: hidden; border-radius: 8px; background: #edf1f1; }
+    .quality-track span { display: block; height: 100%; border-radius: inherit; background: #46927d; }
+    .quality-row:nth-child(2) .quality-track span { background: #6299a2; }
+    .quality-row:nth-child(3) .quality-track span { background: #c89940; }
+    .quality-row:nth-child(4) .quality-track span { background: #b77961; }
+    .quality-percent { color: #425a62; text-align: right; font-weight: 650; }
+    .issue-list { display: grid; gap: 9px; }
+    .issue { display: flex; align-items: flex-start; gap: 8px; padding: 10px; border: 1px solid #eee7d9; border-radius: 7px; background: #fffaf1; }
+    .issue-dot { width: 7px; height: 7px; margin-top: 3px; border-radius: 50%; background: #c89432; }
+    .issue strong { display: block; color: #596b6e; font-size: 10px; }
+    .issue span { display: block; margin-top: 3px; color: #899597; font-size: 9px; line-height: 1.45; }
+    .source-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+    .source-card { padding: 14px; border: 1px solid var(--line); border-radius: 9px; background: #fff; box-shadow: var(--shadow); }
+    .source-card-head { display: flex; justify-content: space-between; align-items: flex-start; }
+    .source-card .source-icon { width: 34px; height: 38px; }
+    .source-card h3 { margin: 12px 0 4px; color: #324c55; font-size: 12px; }
+    .source-card p { margin: 0; color: #829196; font-size: 9px; line-height: 1.5; }
+    .source-card-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding-top: 10px; border-top: 1px solid #edf0f0; color: #788b90; font-size: 9px; }
+    .source-state { display: inline-flex; align-items: center; gap: 4px; color: #3a806f; font-weight: 650; }
+    .toast {
+      position: fixed; right: 24px; bottom: 22px; z-index: 20; max-width: min(360px,calc(100vw - 32px));
+      padding: 12px 15px; border: 1px solid #c8ddd5; border-radius: 9px; color: #204b43;
+      background: #f1faf6; box-shadow: 0 12px 28px rgba(19,54,53,.13); font-size: 11px;
+      opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity .18s, transform .18s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .dialog-backdrop { position: fixed; inset: 0; z-index: 30; display: none; place-items: center; padding: 18px; background: rgba(22,45,53,.42); }
+    .dialog-backdrop.open { display: grid; }
+    .dialog { width: min(420px,100%); padding: 18px; border: 1px solid #dce5e4; border-radius: 12px; background: #fff; box-shadow: 0 22px 60px rgba(17,42,48,.2); }
+    .dialog h2 { margin: 0 0 5px; color: #29434c; font-size: 16px; }
+    .dialog p { margin: 0 0 13px; color: #7b8d91; font-size: 10px; line-height: 1.5; }
+    .dialog label { display: block; margin-bottom: 6px; color: #556c73; font-size: 10px; font-weight: 650; }
+    .dialog input { width: 100%; height: 36px; padding: 0 10px; border: 1px solid #d7e1e1; border-radius: 6px; color: #2b434b; font-size: 12px; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 7px; margin-top: 14px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; clip-path: inset(50%); border: 0; }
+    @media (max-width: 1120px) {
+      .app { grid-template-columns: 205px minmax(0,1fr); }
+      .rail { padding-left: 10px; padding-right: 10px; }
+      .content { padding-left: 21px; padding-right: 21px; }
+      .topbar { padding-left: 21px; padding-right: 21px; }
+      .review-grid { grid-template-columns: minmax(0,1.35fr) minmax(275px,.85fr); }
+      .bar-stats { gap: 13px; padding-left: 13px; }
+      .field-table th:first-child,.field-table td:first-child { width: 25%; }
+      .field-table th:nth-child(2),.field-table td:nth-child(2) { width: 29%; }
+      .field-table th:nth-child(3),.field-table td:nth-child(3) { width: 24%; }
+      .field-table th:last-child,.field-table td:last-child { width: 22%; }
+    }
+    @media (max-width: 850px) {
+      .app { grid-template-columns: 60px minmax(0,1fr); }
+      .rail { align-items: center; padding: 15px 7px 12px; }
+      .brand { padding: 0 0 20px; }
+      .brand-copy,.workspace-switch,.nav-label,.nav-text,.nav-count,.pipeline-card,.rail-footer .user-info { display: none; }
+      .nav { width: 100%; }
+      .nav-item { justify-content: center; padding: 0; }
+      .nav-icon { width: 20px; height: 20px; }
+      .rail-footer { width: 100%; justify-content: center; padding: 12px 0 0; }
+      .flow-steps { display: none; }
+      .review-grid { grid-template-columns: 1fr; }
+      .evidence-panel { min-height: 380px; }
+      .start-strip { grid-template-columns: 130px minmax(0,1fr); }
+      .start-files { grid-column: 2; }
+      .source-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    }
+    @media (max-width: 620px) {
+      .app { grid-template-columns: 1fr; padding-bottom: 54px; }
+      .rail { position: fixed; z-index: 10; inset: auto 0 0; width: 100%; height: 54px; flex-direction: row; justify-content: center; padding: 5px 8px; border-top: 1px solid rgba(255,255,255,.1); }
+      .brand,.rail-spacer,.rail-footer { display: none; }
+      .nav-label,.workspace-switch { display: none; }
+      .nav { display: flex; justify-content: space-around; gap: 2px; }
+      .nav-item { width: 54px; height: 43px; flex-direction: column; justify-content: center; gap: 2px; border-radius: 7px; }
+      .nav-item.active { box-shadow: inset 0 2px #d8b867; }
+      .nav-text { display: block; font-size: 8px; }
+      .topbar { height: 50px; padding: 0 13px; }
+      .crumbs { font-size: 10px; }
+      .search { width: 32px; padding-left: 28px; color: transparent; }
+      .search:focus { position: absolute; right: 0; z-index: 2; width: 190px; color: var(--ink); background: #fff; }
+      .top-actions { gap: 6px; }
+      .content { padding: 20px 13px 24px; }
+      .page-head { align-items: flex-start; flex-direction: column; margin-bottom: 15px; }
+      h1 { font-size: 22px; }
+      .head-actions { width: 100%; }
+      .head-actions .btn { flex: 1; }
+      .workspace-meta { align-items: flex-start; padding: 10px; }
+      .queue-position { flex-wrap: wrap; gap: 6px; font-size: 10px; }
+      .queue-track { width: 68px; }
+      .start-strip { grid-template-columns: 1fr; gap: 7px; padding: 11px; }
+      .start-files { grid-column: auto; overflow-x: auto; }
+      .start-text { font-size: 10px; }
+      .product-bar { grid-template-columns: 66px minmax(0,1fr); gap: 10px; padding: 11px; }
+      .product-visual { width: 66px; height: 64px; }
+      .product-visual svg { width: 56px; height: 60px; }
+      .product-name { font-size: 14px; white-space: normal; }
+      .bar-stats { grid-column: 1 / -1; justify-content: space-around; padding: 9px 0 0; border-top: 1px solid #e4e9e9; border-left: 0; }
+      .bar-stat { text-align: center; }
+      .panel-head,.panel-body { padding-left: 11px; padding-right: 11px; }
+      .field-table th { font-size: 8px; }
+      .field-table th:first-child,.field-table td:first-child { width: 26%; }
+      .field-table th:nth-child(2),.field-table td:nth-child(2) { width: 31%; }
+      .field-table th:nth-child(3),.field-table td:nth-child(3) { width: 21%; }
+      .field-table th:last-child,.field-table td:last-child { width: 22%; }
+      .field-row td { padding: 9px 3px; }
+      .field-name { font-size: 9px; }
+      .field-value { font-size: 10px; }
+      .field-source { font-size: 0; }
+      .source-mini { flex-shrink: 0; }
+      .conf-track { width: 24px; }
+      .conf-num { font-size: 8px; }
+      .row-status { font-size: 0; }
+      .row-status svg { width: 12px; height: 12px; }
+      .quality-summary { display: none; }
+      .below-row { grid-template-columns: 1fr; gap: 8px; }
+      .overview-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+      .metric-card { padding: 11px; }
+      .metric-value { font-size: 19px; }
+      .quality-layout { grid-template-columns: 1fr; }
+      .source-grid { grid-template-columns: 1fr; }
+      .table-toolbar { align-items: flex-start; flex-direction: column; }
+      .toolbar-left { flex-wrap: wrap; }
+      .data-table { min-width: 600px; }
+      .table-panel { overflow-x: auto; }
+      .workspace-meta { gap: 5px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *,*::before,*::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="rail" aria-label="Main navigation">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 20 20" fill="none"><path d="M3 15.5 7.3 4.5h2.3l4.3 11M5 11.5h8M12.4 5.4l4.1 10.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="brand-copy"><div class="brand-name">Forge</div><div class="brand-sub">Product intelligence</div></div>
+      </div>
+      <button class="workspace-switch" type="button" aria-label="Current workspace: Northline Industrial">
+        <span><span class="switch-kicker">Workspace</span><span class="switch-name">Northline Industrial</span></span>
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+      <div class="nav-label">Workbench</div>
+      <nav class="nav">
+        <button class="nav-item active" data-view="review" type="button"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 18 18" fill="none"><path d="M4 3h8l2 2v10H4zM7 8h5M7 11h5M7 5h2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-text">Review queue</span><span class="nav-count" id="queueCount">18</span></button>
+        <button class="nav-item" data-view="catalog" type="button"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 18 18" fill="none"><path d="M3 4.5h12v10H3zM6 2.5v4M12 2.5v4M3 8h12M6 11h2M10 11h2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-text">Catalog</span></button>
+        <button class="nav-item" data-view="sources" type="button"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 18 18" fill="none"><path d="M5 2.5h6l3 3v10H5zM11 2.8v3h3M7.5 9h4M7.5 12h4" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-text">Source library</span></button>
+        <button class="nav-item" data-view="quality" type="button"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 18 18" fill="none"><path d="M3 14.5V9M7 14.5V5M11 14.5V7M15 14.5V3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M2 15.5h14" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></span><span class="nav-text">Data quality</span></button>
+      </nav>
+      <div class="rail-spacer"></div>
+      <div class="pipeline-card">
+        <div class="pipeline-title"><span>Catalog sync</span><span class="live-dot" aria-label="Running"></span></div>
+        <div class="pipeline-copy">SAP feed connected<br>Next refresh in 24 min</div>
+        <div class="pipeline-track"><span></span></div>
+      </div>
+      <div class="rail-footer">
+        <div class="avatar">AM</div><div class="user-info"><div class="user-name">Avery Morgan</div><div class="user-role">Catalog operations</div></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="crumbs"><span>Northline Industrial</span><span aria-hidden="true">/</span><span class="crumb-current" id="breadcrumb">Review queue</span><span class="tag tag-muted">Demo</span></div>
+        <div class="top-actions">
+          <label class="search-wrap"><span class="sr-only">Search catalog</span><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.3"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><input class="search" id="globalSearch" placeholder="Search catalog" autocomplete="off"></label>
+          <button class="icon-button" id="helpButton" type="button" aria-label="Help and guidance"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.3"/><path d="M6.5 6.1a1.6 1.6 0 1 1 2.7 1.2C8.4 8 8 8.4 8 9.2M8 11.6v.1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+          <div class="avatar" aria-label="Avery Morgan">AM</div>
+        </div>
+      </header>
+      <div id="screen" class="content"></div>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="dialog-backdrop" id="editDialog">
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+      <h2 id="editTitle">Edit product attribute</h2>
+      <p id="editHint">Adjust the extracted value. Your change will be recorded in the product history.</p>
+      <label for="editValue">Value</label><input id="editValue" autocomplete="off">
+      <div class="dialog-actions"><button class="btn" id="cancelEdit" type="button">Cancel</button><button class="btn btn-primary" id="saveEdit" type="button">Save change</button></div>
+    </div>
+  </div>
+  <input type="file" id="fileInput" class="sr-only" multiple accept=".pdf,.doc,.docx,.csv,.xlsx,.jpg,.jpeg,.png,.webp">
+
+  <script>
+    const fields = [
+      { id:"category", name:"Product category", value:"Hydraulic return filter", confidence:99, source:"Catalog taxonomy", sourceType:"TX", status:"Verified", quote:"Mapped from manufacturer wording “return-line filter” to Hydraulic filtration › Return filters using Northline’s product taxonomy." },
+      { id:"flow", name:"Rated flow", value:"160 L/min", confidence:97, source:"Product sheet", sourceType:"PDF", status:"Verified", quote:"Nominal flow rate: 160 l/min at 30 mm²/s." },
+      { id:"filtration", name:"Filtration rating", value:"10 μm nominal", confidence:96, source:"Product sheet", sourceType:"PDF", status:"Verified", quote:"Filter element: 10 μm nominal cellulose media. Beta ratio not specified." },
+      { id:"port", name:"Connection size", value:"G 1¼ (BSPP)", confidence:94, source:"Product sheet", sourceType:"PDF", status:"Verified", quote:"Port connection G 1 1/4, ISO 228-1 parallel thread." },
+      { id:"pressure", name:"Maximum working pressure", value:"20 bar", confidence:93, source:"Product sheet", sourceType:"PDF", status:"Verified", quote:"Maximum operating pressure: 20 bar. Proof pressure: 30 bar." },
+      { id:"seal", name:"Seal material", value:"NBR", confidence:82, source:"Product page", sourceType:"WEB", status:"Verified", quote:"Standard seal package: nitrile rubber (NBR). Fluoroelastomer available on request." },
+      { id:"bypass", name:"Bypass valve setting", value:"1.7 bar (provisional)", confidence:61, source:"Series brochure", sourceType:"PDF", status:"Needs review", quote:"The 1.7 bar bypass setting appears in the HF-100 family brochure. HF-110 is listed in the same series, but its individual setting is not stated." },
+      { id:"temp", name:"Operating temperature", value:"−20 to 90 °C (provisional)", confidence:54, source:"Series brochure", sourceType:"PDF", status:"Needs review", quote:"Series range shown as −20 to 90 °C. The exact HF-110 seal configuration is not specified, so this range needs confirmation." }
+    ];
+    const docs = [
+      { name:"HF110_Product_Sheet.pdf", type:"PDF", pages:"4 pages · added today", status:"Indexed", detail:"Northline Flow · technical data sheet · 2 product matches", icon:"pdf" },
+      { name:"Return_Filter_Range_2026.pdf", type:"PDF", pages:"12 pages · added today", status:"Indexed", detail:"Northline Flow · series brochure · 18 product matches", icon:"pdf" },
+      { name:"HF-110 product page", type:"WEB", pages:"northlineflow.com · crawled 2h ago", status:"Indexed", detail:"Manufacturer website · product details · 1 product match", icon:"web" },
+      { name:"HF110_front_view.jpg", type:"IMG", pages:"2400 × 2400 px · added today", status:"Analyzed", detail:"Visual asset · label and connection orientation detected", icon:"img" }
+    ];
+    const catalog = [
+      { sku:"HF-110", name:"Hydraulic return filter", brand:"Northline Flow", category:"Hydraulic filtration", completeness:86, status:"Needs review", confidence:"0.91" },
+      { sku:"VP-240", name:"Vane pump, fixed displacement", brand:"Northline Flow", category:"Hydraulic pumps", completeness:94, status:"Ready", confidence:"0.96" },
+      { sku:"CV-14B", name:"Check valve, inline", brand:"Northline Flow", category:"Flow control valves", completeness:71, status:"Needs review", confidence:"0.82" },
+      { sku:"MF-08", name:"Pressure manifold, 8 station", brand:"Meridian Motion", category:"Manifolds", completeness:100, status:"Published", confidence:"0.98" },
+      { sku:"SF-320", name:"Suction strainer, 100 mesh", brand:"Northline Flow", category:"Hydraulic filtration", completeness:89, status:"Ready", confidence:"0.93" },
+      { sku:"PC-06", name:"Pressure control valve", brand:"Meridian Motion", category:"Flow control valves", completeness:68, status:"Needs review", confidence:"0.79" }
+    ];
+    let selectedField = "bypass";
+    let activeView = "review";
+    let toastTimer;
+    let editingField = null;
+    let productPublished = false;
+
+    const icon = (name, size=14) => {
+      const paths = {
+        check:'<path d="m3 8 3 3 7-7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+        alert:'<path d="M8 2.5 14 13H2z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 6v3.5M8 11.8v.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>',
+        edit:'<path d="m10.8 3.2 2 2-7.7 7.7-2.8.8.8-2.8zM9.7 4.3l2 2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>',
+        file:'<path d="M4 2h5l3 3v9H4zM9 2v3h3M6 8h4M6 10.5h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>',
+        upload:'<path d="M8 10V3m0 0L5.5 5.5M8 3l2.5 2.5M3 10v3h10v-3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>',
+        eye:'<path d="M1.8 8s2.2-4 6.2-4 6.2 4 6.2 4-2.2 4-6.2 4S1.8 8 1.8 8Z" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="8" r="1.7" stroke="currentColor" stroke-width="1.3"/>',
+        download:'<path d="M8 2.5v7m0 0 2.5-2.5M8 9.5 5.5 7M3 11v2h10v-2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>',
+        spark:'<path d="m8 1.5 1.5 4.7L14 8l-4.5 1.8L8 14.5l-1.5-4.7L2 8l4.5-1.8z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>'
+      };
+      return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 16 16" fill="none" aria-hidden="true">'+(paths[name]||"")+'</svg>';
+    };
+    const escapeHtml = (value) => String(value).replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]));
+    const getSelected = () => fields.find(field => field.id === selectedField) || fields[0];
+    const unresolvedCount = () => fields.filter(field => field.status === "Needs review").length;
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 3200);
+    }
+    function productIllustration() {
+      return '<svg width="78" height="74" viewBox="0 0 100 90" fill="none" aria-label="Illustration of a hydraulic return filter" role="img"><ellipse cx="51" cy="78" rx="31" ry="5" fill="#d6dedb"/><path d="M39 18h24v8l9 7v38c0 4-3 7-7 7H37c-4 0-7-3-7-7V33l9-7z" fill="#bfc9c6" stroke="#6b7e7c" stroke-width="1.4"/><path d="M39 18h24v8H39z" fill="#788c89" stroke="#506764" stroke-width="1.4"/><path d="M40 33h22v38H40z" fill="#d9e1de" stroke="#91a09d" stroke-width="1.2"/><path d="M34 38h34M34 62h34" stroke="#81918d" stroke-width="1.1"/><path d="M41 38v24m4-24v24m4-24v24m4-24v24m4-24v24m4-24v24" stroke="#afbfba" stroke-width=".7"/><path d="M35 33h32M38 26h26" stroke="#546e6a" stroke-width="2" stroke-linecap="round"/><path d="M29 42H19v8h11M70 42h10v8H70" fill="#bfc9c6" stroke="#657a76" stroke-width="1.3" stroke-linejoin="round"/><path d="M45 12h12v6H45z" fill="#718481" stroke="#506764" stroke-width="1.2"/><path d="M47 48h13v9H47z" fill="#eef3f1" stroke="#a0adaa" stroke-width=".8"/><path d="M49 51h9m-9 2h6" stroke="#8c9d99" stroke-width=".8"/></svg>';
+    }
+
+    function renderReview() {
+      const pending = unresolvedCount();
+      const selected = getSelected();
+      const fieldRows = fields.map(field => {
+        const isSelected = field.id === selectedField;
+        const isReview = field.status === "Needs review";
+        const srcLabel = field.sourceType === "TX" ? "TX" : field.sourceType === "WEB" ? "WEB" : "PDF";
+        return '<tr class="field-row '+(isSelected ? "selected" : "")+'" data-field="'+field.id+'" tabindex="0" aria-label="'+escapeHtml(field.name)+': '+escapeHtml(field.value)+'. Select to inspect evidence.">'+
+          '<td><span class="field-name">'+escapeHtml(field.name)+'</span></td>'+
+          '<td><span class="field-value">'+escapeHtml(field.value)+'</span></td>'+
+          '<td><span class="field-source"><span class="source-mini">'+srcLabel+'</span><span>'+escapeHtml(field.source)+'</span></span></td>'+
+          '<td><div class="conf-wrap"><span class="conf-track"><span class="'+(field.confidence<70?"mid":"")+'" style="width:'+field.confidence+'%"></span></span><span class="conf-num">'+field.confidence+'%</span></div></td>'+
+          '<td><span class="row-status '+(isReview?"review":"")+'">'+icon(isReview?"alert":"check",12)+'<span>'+ (isReview?"Review":"Verified") +'</span></span></td></tr>';
+      }).join("");
+      const evidenceSource = selected.manualEvidence ? selected.manualEvidence.source : selected.sourceType === "WEB" ? "HF-110 product page" : selected.sourceType === "TX" ? "Northline product taxonomy" : selected.id === "bypass" || selected.id === "temp" ? "Return_Filter_Range_2026.pdf" : "HF110_Product_Sheet.pdf";
+      const evidenceLoc = selected.manualEvidence ? selected.manualEvidence.loc : selected.id === "bypass" ? "Page 8 · Series data table · related family match" : selected.id === "temp" ? "Page 3 · Operating range · family-level value" : selected.sourceType === "WEB" ? "Product detail · manufacturer website" : selected.sourceType === "TX" ? "Taxonomy node · v4.2" : "Page 2 · Technical specifications";
+      const canPublish = pending === 0 && !productPublished;
+      const reviewStatus = productPublished ? "Published" : pending ? pending+" fields need review" : "Ready to publish";
+      return '<div class="screen">'+
+        '<div class="page-head"><div><div class="eyebrow"><span class="eyebrow-line"></span>CATALOG OPERATIONS</div><h1>Review product intelligence</h1><p class="subtitle">Confirm the evidence behind each extracted fact before it reaches your storefront.</p></div><div class="head-actions"><button class="btn" id="exportButton">'+icon("download",13)+' Export JSON</button><button class="btn btn-primary" id="publishButton" '+(canPublish?"":productPublished?"disabled":"disabled")+'>'+(productPublished?icon("check",12)+" Published":"Publish product")+'</button></div></div>'+
+        '<div class="workspace-meta"><div class="queue-position"><strong>HF-110</strong><span>·</span><span>'+(productPublished?"Resolved · published to catalog":"1 of 18 products to review")+'</span><span class="queue-track"><span style="width:'+(productPublished?"39%":"37%")+'"></span></span><span>'+(productPublished?"39%":"37%")+' through queue</span></div><div class="flow-steps"><span class="flow-step done"><span class="step-dot">'+icon("check",10)+'</span>Extract</span><span class="step-arrow">›</span><span class="flow-step done"><span class="step-dot">'+icon("check",10)+'</span>Enrich</span><span class="step-arrow">›</span><span class="flow-step '+(productPublished?"done":"current")+'"><span class="step-dot">'+(productPublished?icon("check",10):"3")+'</span>Review</span><span class="step-arrow">›</span><span class="flow-step '+(productPublished?"done":"")+'"><span class="step-dot">'+(productPublished?icon("check",10):"4")+'</span>Publish</span></div></div>'+
+        '<div class="start-strip"><div class="start-label">'+icon("spark",15)+' Starting information</div><div class="start-text"><strong>“HF-110 return filter”</strong> · 10 micron · 160 l/min · G 1 1/4 · Northline Flow</div><div class="start-files"><span class="file-chip">'+icon("file",11)+' 2 source docs</span><button class="btn btn-small btn-quiet" id="addSourceButton">'+icon("upload",12)+' Add source</button></div></div>'+
+        '<div class="product-bar"><div class="product-visual">'+productIllustration()+'</div><div class="product-info"><div class="product-topline"><span class="sku">NORTHLINE FLOW / HF-110</span><span class="tag tag-muted">Sample data</span><span class="tag '+(pending?"tag-review":"tag-ready")+'">'+icon(pending?"alert":"check",11)+' '+reviewStatus+'</span></div><h2 class="product-name">Hydraulic return filter, 160 L/min</h2><div class="product-sub">Hydraulic filtration <span>›</span> Return-line filters <span>·</span> <strong>MPN HF-110</strong></div></div><div class="bar-stats"><div class="bar-stat"><strong>8</strong><span>attributes</span></div><div class="bar-stat"><strong class="quality-good">'+(8-pending)+'/8</strong><span>traceable</span></div><div class="bar-stat"><strong>0.91</strong><span>match score</span></div></div></div>'+
+        '<div class="review-grid"><section class="panel"><div class="panel-head"><div><div class="panel-title">Structured product facts</div><div class="panel-sub">Select a row to inspect its evidence and lineage.</div></div><div class="quality-summary"><span>Overall quality</span><b>86 / 100</b></div></div><div class="panel-body"><table class="field-table"><thead><tr><th>Attribute</th><th>Enriched value</th><th>Source</th><th>Confidence</th><th>Status</th></tr></thead><tbody>'+fieldRows+'</tbody></table><div class="field-footer"><div class="footnote">Values are normalized to Northline’s industrial catalog schema.<br>Confidence reflects source agreement, specificity, and extraction quality.</div><button class="btn btn-small" id="validateButton">'+icon("spark",12)+' Run validation</button></div></div></section>'+
+        '<aside class="panel evidence-panel"><div class="panel-head"><div><div class="panel-title">Evidence &amp; provenance</div><div class="panel-sub">A source trail for every generated value.</div></div><span class="tag tag-muted">'+icon("eye",10)+' Live trace</span></div><div class="panel-body"><div class="evidence-top"><div><h3 class="evidence-field">'+escapeHtml(selected.name)+'</h3><div class="evidence-value">'+escapeHtml(selected.value)+'</div></div><span class="tag '+(selected.status==="Needs review"?"tag-review":"tag-ready")+'">'+selected.confidence+'% confidence</span></div><blockquote class="evidence-quote"><span>'+escapeHtml(selected.quote)+'</span></blockquote><div class="source-detail"><div class="source-icon">'+icon("file",17)+'</div><div><div class="source-name">'+escapeHtml(evidenceSource)+'</div><div class="source-loc">'+escapeHtml(evidenceLoc)+'</div></div><button class="source-open" id="openSource">Open</button></div><div class="lineage"><div class="lineage-title">How this value was produced</div><div class="lineage-flow"><div class="lineage-node"><b>'+icon("file",13)+'</b><span>Source text</span></div><span class="lineage-arrow">→</span><div class="lineage-node"><b>'+icon("spark",13)+'</b><span>Extract &amp; match</span></div><span class="lineage-arrow">→</span><div class="lineage-node"><b>'+icon("check",13)+'</b><span>Normalized fact</span></div></div></div>'+
+        '<div class="review-actions">'+(selected.status==="Needs review"?'<button class="btn btn-primary btn-small" id="acceptValue">'+icon("check",12)+' Accept value</button><button class="btn btn-small" id="editField">'+icon("edit",12)+' Edit value</button>':'<button class="btn btn-small" id="editField">'+icon("edit",12)+' Edit value</button><button class="btn btn-small" id="viewSource">'+icon("eye",12)+' View source</button>')+'</div><div class="decision-note">'+(selected.status==="Needs review"?"This value is inferred from a related series document. Confirm it against the product-specific sheet.":selected.reviewDecision==="accepted"?"Accepted by Avery Morgan during review. The original source and supporting passage remain in the evidence trail.":selected.reviewDecision==="edited"?"Edited by Avery Morgan during review. The previous extraction and source passage remain in the evidence trail.":"Verified against a manufacturer source and normalized to the catalog schema.")+'</div></div></aside></div>'+
+        '<div class="below-row"><div class="mini-card"><div class="mini-icon">'+icon("spark",15)+'</div><div class="mini-copy"><strong>Cross-source match</strong><span>3 sources agree on manufacturer and model family</span></div><span class="mini-end">0.91 match</span></div><div class="mini-card"><div class="mini-icon">'+icon("check",15)+'</div><div class="mini-copy"><strong>Validation checks</strong><span>6 passed · '+(pending?pending+" warnings":"0 warnings")+' · no schema conflicts</span></div><button class="btn btn-small" id="validationDetails">View checks</button></div></div>'+
+      '</div>';
+    }
+
+    function renderCatalog() {
+      const q = document.getElementById("globalSearch").value.trim().toLowerCase();
+      const shown = catalog.filter(item => (item.sku+" "+item.name+" "+item.brand+" "+item.category).toLowerCase().includes(q));
+      const rows = shown.map(item => '<tr><td><div class="table-product">'+escapeHtml(item.name)+'</div><div class="table-meta">'+escapeHtml(item.brand)+' · '+escapeHtml(item.sku)+'</div></td><td>'+escapeHtml(item.category)+'</td><td><div class="conf-wrap"><span class="conf-track"><span style="width:'+item.completeness+'%"></span></span><span class="conf-num">'+item.completeness+'%</span></div></td><td>'+item.confidence+'</td><td><span class="tag '+(item.status==="Needs review"?"tag-review":"tag-ready")+'">'+escapeHtml(item.status)+'</span></td><td><button class="btn btn-small" data-open-product="'+escapeHtml(item.sku)+'">Open review</button></td></tr>').join("");
+      return '<div class="screen"><div class="page-head"><div><div class="eyebrow"><span class="eyebrow-line"></span>PRODUCT MASTER</div><h1>Catalog</h1><p class="subtitle">Commerce-ready product records enriched from supplier content.</p></div><div class="head-actions"><button class="btn" id="exportCatalog">'+icon("download",13)+' Export catalog</button><button class="btn btn-primary" id="addSourceButton">'+icon("upload",13)+' Add products</button></div></div>'+
+        '<div class="overview-grid"><div class="metric-card"><div class="metric-label">Catalog products</div><div class="metric-value">12,480</div><div class="metric-foot">↑ 214 enriched this week</div></div><div class="metric-card"><div class="metric-label">Commerce ready</div><div class="metric-value">91.6%</div><div class="metric-foot">↑ 4.2 pts this month</div></div><div class="metric-card"><div class="metric-label">Need human review</div><div class="metric-value">'+(18-pendingCountForCatalog())+'</div><div class="metric-foot" style="color:#9a691a">2 high-priority records</div></div><div class="metric-card"><div class="metric-label">Sources indexed</div><div class="metric-value">3,206</div><div class="metric-foot">Across 48 suppliers</div></div></div>'+
+        '<section class="table-panel"><div class="table-toolbar"><div class="toolbar-left"><strong style="color:#354f57">Recent product records</strong><span>·</span><span>'+shown.length+' shown</span><select class="filter-select" id="catalogFilter" aria-label="Filter by status"><option value="All statuses">All statuses</option><option>Needs review</option><option>Ready</option><option>Published</option></select></div><button class="btn btn-small" id="refreshCatalog">'+icon("spark",12)+' Refresh data</button></div><table class="data-table"><thead><tr><th>Product</th><th>Category</th><th>Completeness</th><th>Match</th><th>Status</th><th></th></tr></thead><tbody id="catalogRows">'+(rows||'<tr><td colspan="6"><div class="empty-state">No products match this search.</div></td></tr>')+'</tbody></table></section></div>';
+    }
+    function pendingCountForCatalog() { return catalog.filter(item => item.status === "Needs review").length; }
+
+    function renderSources() {
+      const cards = docs.map((doc,index) => '<article class="source-card"><div class="source-card-head"><div class="source-icon">'+icon("file",18)+'</div><span class="tag tag-ready">'+escapeHtml(doc.type)+'</span></div><h3>'+escapeHtml(doc.name)+'</h3><p>'+escapeHtml(doc.detail)+'</p><div class="source-card-foot"><span>'+escapeHtml(doc.pages)+'</span><span class="source-state">'+icon("check",11)+' '+escapeHtml(doc.status)+'</span></div></article>').join("");
+      return '<div class="screen"><div class="page-head"><div><div class="eyebrow"><span class="eyebrow-line"></span>KNOWLEDGE BASE</div><h1>Source library</h1><p class="subtitle">Trace product facts back to the documents and assets that support them.</p></div><div class="head-actions"><button class="btn btn-primary" id="addSourceButton">'+icon("upload",13)+' Add sources</button></div></div>'+
+        '<div class="workspace-meta"><div class="queue-position"><strong>4 sources</strong><span>·</span><span>3 documents · 1 product image</span></div><div class="flow-steps"><span class="flow-step done"><span class="step-dot">'+icon("check",10)+'</span>Indexed</span><span class="step-arrow">›</span><span class="flow-step done"><span class="step-dot">'+icon("check",10)+'</span>Extracted</span><span class="step-arrow">›</span><span class="flow-step current"><span class="step-dot">3</span>Linked to 12 facts</span></div></div>'+
+        '<div class="source-grid" id="sourceGrid">'+cards+'</div><div class="mini-card" style="margin-top:14px"><div class="mini-icon">'+icon("spark",15)+'</div><div class="mini-copy"><strong>Document intelligence is active</strong><span>Text extraction, table parsing, and product-image label recognition are enabled for this workspace.</span></div><span class="mini-end">View processing rules</span></div></div>';
+    }
+
+    function renderQuality() {
+      return '<div class="screen"><div class="page-head"><div><div class="eyebrow"><span class="eyebrow-line"></span>CATALOG HEALTH</div><h1>Data quality</h1><p class="subtitle">See where enrichment is improving coverage and what still needs a human decision.</p></div><div class="head-actions"><button class="btn" id="exportQuality">'+icon("download",13)+' Export report</button><button class="btn btn-primary" id="validateAll">'+icon("spark",13)+' Run catalog checks</button></div></div>'+
+        '<div class="overview-grid"><div class="metric-card"><div class="metric-label">Average completeness</div><div class="metric-value">91.6%</div><div class="metric-foot">↑ 4.2 pts this month</div></div><div class="metric-card"><div class="metric-label">Source-backed values</div><div class="metric-value">96.2%</div><div class="metric-foot">↑ 2.8 pts this month</div></div><div class="metric-card"><div class="metric-label">Human review rate</div><div class="metric-value">6.4%</div><div class="metric-foot">↓ 1.1 pts this month</div></div><div class="metric-card"><div class="metric-label">Duplicate candidates</div><div class="metric-value">37</div><div class="metric-foot" style="color:#9a691a">12 likely matches</div></div></div>'+
+        '<div class="quality-layout"><section class="panel"><div class="panel-head"><div><div class="panel-title">Attribute coverage</div><div class="panel-sub">Share of products with a validated value</div></div><span class="tag tag-ready">12,480 products</span></div><div class="panel-body"><div class="quality-bars"><div class="quality-row"><span>Product identity</span><div class="quality-track"><span style="width:99%"></span></div><span class="quality-percent">99%</span></div><div class="quality-row"><span>Specifications</span><div class="quality-track"><span style="width:93%"></span></div><span class="quality-percent">93%</span></div><div class="quality-row"><span>Dimensions &amp; fit</span><div class="quality-track"><span style="width:78%"></span></div><span class="quality-percent">78%</span></div><div class="quality-row"><span>Commerce content</span><div class="quality-track"><span style="width:89%"></span></div><span class="quality-percent">89%</span></div></div><div class="field-footer"><span class="footnote">Coverage only counts values with a traceable source or an approved rule.</span><button class="btn btn-small" id="coverageDetails">See attribute map</button></div></div></section>'+
+        '<section class="panel"><div class="panel-head"><div><div class="panel-title">Quality signals</div><div class="panel-sub">Issues that benefit from review</div></div><span class="tag tag-review">18 open</span></div><div class="panel-body"><div class="issue-list"><div class="issue"><span class="issue-dot"></span><div><strong>Series-level values need confirmation</strong><span>11 products use a family brochure value where an exact model value is missing.</span></div></div><div class="issue"><span class="issue-dot"></span><div><strong>Possible duplicate model records</strong><span>12 pairs share a manufacturer part number or near-identical description.</span></div></div><div class="issue"><span class="issue-dot"></span><div><strong>Unmapped units in supplier files</strong><span>5 feeds include pressure values without an explicit unit.</span></div></div></div><div class="field-footer"><span class="footnote">Review decisions become reusable rules for similar products.</span><button class="btn btn-small" data-nav="review">Open queue</button></div></div></section></div></div>';
+    }
+
+    function render() {
+      const screen = document.getElementById("screen");
+      document.getElementById("breadcrumb").textContent = ({review:"Review queue",catalog:"Catalog",sources:"Source library",quality:"Data quality"})[activeView];
+      if (activeView==="review") screen.innerHTML = renderReview();
+      if (activeView==="catalog") screen.innerHTML = renderCatalog();
+      if (activeView==="sources") screen.innerHTML = renderSources();
+      if (activeView==="quality") screen.innerHTML = renderQuality();
+      bindViewActions();
+    }
+    function setView(view) {
+      activeView = view;
+      document.querySelectorAll(".nav-item").forEach(item => item.classList.toggle("active",item.dataset.view===view));
+      render();
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
+    function bindViewActions() {
+      document.querySelectorAll(".field-row").forEach(row => {
+        const activate = () => { selectedField = row.dataset.field; render(); };
+        row.addEventListener("click",activate);
+        row.addEventListener("keydown",event => { if(event.key==="Enter"||event.key===" "){event.preventDefault();activate();} });
+      });
+      document.querySelectorAll("[data-nav]").forEach(button => button.addEventListener("click",()=>setView(button.dataset.nav)));
+      document.querySelectorAll("[data-open-product]").forEach(button => button.addEventListener("click",()=>{selectedField="bypass";setView("review");}));
+      const edit = document.getElementById("editField");
+      if(edit) edit.addEventListener("click",openEdit);
+      const accept = document.getElementById("acceptValue");
+      if(accept) accept.addEventListener("click",acceptSelected);
+      const publish = document.getElementById("publishButton");
+      if(publish) publish.addEventListener("click",publishProduct);
+      const validate = document.getElementById("validateButton");
+      if(validate) validate.addEventListener("click",()=>showToast("Validation complete: 6 checks passed, "+unresolvedCount()+" values need review."));
+      const openSource = document.getElementById("openSource");
+      if(openSource) openSource.addEventListener("click",()=>showToast(getSelected().manualEvidence?"Review history opened for this manual decision.":"Source opened at the cited page and highlighted passage."));
+      const viewSource = document.getElementById("viewSource");
+      if(viewSource) viewSource.addEventListener("click",()=>showToast("Source opened with the supporting specification highlighted."));
+      const details = document.getElementById("validationDetails");
+      if(details) details.addEventListener("click",()=>showToast("Schema, unit, range, and duplicate checks passed. 2 family-level values need review."));
+      const add = document.getElementById("addSourceButton");
+      if(add) add.addEventListener("click",()=>document.getElementById("fileInput").click());
+      const exportBtn = document.getElementById("exportButton");
+      if(exportBtn) exportBtn.addEventListener("click",exportProduct);
+      const exportCatalog = document.getElementById("exportCatalog");
+      if(exportCatalog) exportCatalog.addEventListener("click",()=>showToast("Catalog export is ready. This demo exports the selected product record."));
+      const refresh = document.getElementById("refreshCatalog");
+      if(refresh) refresh.addEventListener("click",()=>showToast("Catalog data refreshed just now."));
+      const catFilter = document.getElementById("catalogFilter");
+      if(catFilter) catFilter.addEventListener("change",filterCatalogStatus);
+      const validateAll = document.getElementById("validateAll");
+      if(validateAll) validateAll.addEventListener("click",()=>showToast("Catalog check finished: 12,443 passed, 37 possible duplicates."));
+      const exportQuality = document.getElementById("exportQuality");
+      if(exportQuality) exportQuality.addEventListener("click",()=>showToast("Quality report prepared for the current catalog."));
+      const coverage = document.getElementById("coverageDetails");
+      if(coverage) coverage.addEventListener("click",()=>showToast("Attribute coverage is grouped by identity, specifications, fit, and commerce content."));
+    }
+    function filterCatalogStatus() {
+      const chosen = document.getElementById("catalogFilter").value;
+      document.querySelectorAll("#catalogRows tr").forEach(row => {
+        const status = row.querySelector(".tag")?.textContent.trim();
+        row.style.display = (chosen==="All statuses" || status===chosen) ? "" : "none";
+      });
+    }
+    function openEdit() {
+      const field = getSelected();
+      editingField = field.id;
+      document.getElementById("editTitle").textContent = "Edit " + field.name.toLowerCase();
+      document.getElementById("editHint").textContent = "Adjust the extracted value. The change will be recorded in this product’s review history.";
+      document.getElementById("editValue").value = field.value;
+      document.getElementById("editDialog").classList.add("open");
+      document.getElementById("editValue").focus();
+    }
+    function closeEdit() { document.getElementById("editDialog").classList.remove("open"); }
+    function saveEdit() {
+      const field = fields.find(item => item.id===editingField);
+      if(!field) return closeEdit();
+      const value = document.getElementById("editValue").value.trim();
+      if(!value) { showToast("Enter a value before saving."); return; }
+      const previousValue = field.value;
+      field.value = value;
+      field.quote = "Edited by Avery Morgan during review. Previous extracted value: "+previousValue+". Original source context: "+field.quote;
+      field.manualEvidence = {source:"Review decision · Avery Morgan",loc:"Edited just now · product review history"};
+      field.reviewDecision = "edited";
+      field.status = "Verified";
+      field.confidence = 100;
+      closeEdit();
+      render();
+      showToast(field.name+" updated and marked verified.");
+    }
+    function acceptSelected() {
+      const field = getSelected();
+      field.quote = "Accepted by Avery Morgan during review. Supporting source passage: "+field.quote;
+      field.manualEvidence = {source:"Review decision · Avery Morgan",loc:"Accepted just now · product review history"};
+      field.reviewDecision = "accepted";
+      field.status = "Verified";
+      field.confidence = Math.max(field.confidence,80);
+      render();
+      showToast(field.name+" accepted. Decision added to the review history.");
+    }
+    function publishProduct() {
+      if(unresolvedCount()>0) { showToast("Resolve the remaining flagged values before publishing."); return; }
+      const item = catalog.find(record=>record.sku==="HF-110");
+      item.status="Published"; item.completeness=100;
+      productPublished=true;
+      showToast("HF-110 published to the Northline product catalog.");
+      render();
+    }
+    function exportProduct() {
+      const product = { manufacturer:"Northline Flow",mpn:"HF-110",title:"Hydraulic return filter, 160 L/min",category:"Hydraulic filtration > Return-line filters",attributes:fields.map(field=>({name:field.name,value:field.value,confidence:field.confidence,status:field.status,source:field.source,evidence:field.quote})),validation:{openReviewItems:unresolvedCount(),overallQuality:unresolvedCount()?86:100}};
+      const blob = new Blob([JSON.stringify(product,null,2)],{type:"application/json"});
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a"); link.href=url; link.download="HF-110-product-intelligence.json"; link.click();
+      URL.revokeObjectURL(url);
+      showToast("Product intelligence exported with attribute provenance.");
+    }
+    function addFiles(fileList) {
+      const files = Array.from(fileList||[]);
+      if(!files.length) return;
+      files.forEach(file => docs.unshift({name:file.name,type:file.type.includes("image")?"IMG":"PDF",pages:Math.max(1,Math.ceil(file.size/80000))+" pages · added just now",status:"Queued",detail:"New source · waiting for extraction",icon:"pdf"}));
+      render();
+      showToast(files.length+" source"+(files.length===1?"":"s")+" added to the extraction queue.");
+    }
+    function applySearch() {
+      if(activeView==="catalog") render();
+    }
+    document.querySelectorAll(".nav-item").forEach(item=>item.addEventListener("click",()=>setView(item.dataset.view)));
+    document.getElementById("globalSearch").addEventListener("input",applySearch);
+    document.getElementById("helpButton").addEventListener("click",()=>showToast("Select an attribute to inspect its evidence, then accept or edit any flagged value."));
+    document.getElementById("fileInput").addEventListener("change",event=>{addFiles(event.target.files);event.target.value="";});
+    document.getElementById("saveEdit").addEventListener("click",saveEdit);
+    document.getElementById("cancelEdit").addEventListener("click",closeEdit);
+    document.getElementById("editDialog").addEventListener("click",event=>{if(event.target.id==="editDialog")closeEdit();});
+    document.getElementById("editValue").addEventListener("keydown",event=>{if(event.key==="Enter")saveEdit();if(event.key==="Escape")closeEdit();});
+    document.addEventListener("dragover",event=>{event.preventDefault();});
+    document.addEventListener("drop",event=>{event.preventDefault();addFiles(event.dataTransfer.files);});
+    render();
+  </script>
+</body>
+</html>
+

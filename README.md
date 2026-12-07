@@ -114,3 +114,14 @@ npm start
 ## License
 
 This project is licensed under the MIT License.
+
+
+## Forge product intelligence demo
+
+A standalone review workspace demonstrating source-backed product enrichment, field-level confidence, validation warnings, and human approval.
+
+- **Live demo:** https://geekgoku09.github.io/IndusIntel/
+- **Prototype source:** [demo/index.html](demo/index.html)
+- **Workflow and production outline:** [demo/README.md](demo/README.md)
+
+The Forge demo uses illustrative sample data. Its standalone UI simulates model, upload, and publish actions; it does not connect to a live AI model or catalog.

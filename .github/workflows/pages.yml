@@ -2,7 +2,8 @@ name: Deploy Forge demo to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches:
+      - bolt-syndication-export-memoization-3103461631160224608
     paths:
       - 'demo/**'
       - '.github/workflows/pages.yml'

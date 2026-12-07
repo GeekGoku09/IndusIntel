@@ -120,7 +120,7 @@ This project is licensed under the MIT License.
 
 A standalone review workspace demonstrating source-backed product enrichment, field-level confidence, validation warnings, and human approval.
 
-- **Live demo:** https://geekgoku09.github.io/IndusIntel/
+- **Live demo:** https://geekgoku09.github.io/IndusIntel/demo/
 - **Prototype source:** [demo/index.html](demo/index.html)
 - **Workflow and production outline:** [demo/README.md](demo/README.md)
 
